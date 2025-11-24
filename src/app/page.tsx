@@ -8,12 +8,22 @@ export default function HomePage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Check if user is authenticated
-    const token = localStorage.getItem('auth_token');
     
-    if (token) {
+    
+    // Check superadmin token first
+    const superadminToken = localStorage.getItem('auth_token');
+    const tenantToken = localStorage.getItem('tenant_token');
+    
+   
+    
+    if (superadminToken) {
+      
       router.push('/dashboard');
+    } else if (tenantToken) {
+      
+      router.push('/tenant/chat');
     } else {
+     
       router.push('/login');
     }
   }, [router]);

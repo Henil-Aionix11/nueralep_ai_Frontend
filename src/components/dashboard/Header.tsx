@@ -28,7 +28,7 @@ export function Header() {
             <User className="h-4 w-4" />
             <span>{email}</span>
           </div>
-          
+
           <Button
             variant="outline"
             size="sm"

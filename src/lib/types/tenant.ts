@@ -12,6 +12,7 @@ export interface Tenant {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  end_date?: string;
   agents: Agent[];
 }
 
@@ -21,6 +22,7 @@ export interface TenantFormData {
   password?: string;
   country: string;
   agent_names: string[];
+  end_date?: string;
 }
 
 export interface CreateTenantRequest {
@@ -29,6 +31,7 @@ export interface CreateTenantRequest {
   password: string;
   country: string;
   agent_names: string[];
+  end_date?: string;
 }
 
 export interface UpdateTenantRequest {
@@ -36,9 +39,9 @@ export interface UpdateTenantRequest {
   country?: string;
   is_active?: boolean;
   agent_names?: string[];
+  end_date?: string;
 }
 
-// ✅ FIXED: Response structure matching your backend
 export interface ApiResponse<T = any> {
   status: number;
   message: string;
