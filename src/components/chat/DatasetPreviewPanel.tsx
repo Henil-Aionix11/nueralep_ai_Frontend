@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, FileSpreadsheet, AlertCircle } from 'lucide-react';
+import { Loader2, Download, AlertCircle } from 'lucide-react';
+import { toast } from 'sonner';
 import { useChatStore } from '@/store/chatStore';
 import { cn } from '@/lib/utils/cn';
+import { tenantsApi } from '@/lib/api/tenants';
 
 const MIN_WIDTH = 300;
 const MAX_WIDTH = 820;
@@ -12,6 +14,7 @@ const COLLAPSED_WIDTH = 72;
 export default function DatasetPreviewPanel() {
   const panelRef = useRef<HTMLDivElement>(null);
   const [isResizing, setIsResizing] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const {
     datasetPreview,
@@ -77,6 +80,27 @@ export default function DatasetPreviewPanel() {
     return new Date(value).toLocaleString();
   };
 
+  const handleDownload = async () => {
+    if (!metadata || isDownloading) return;
+    try {
+      setIsDownloading(true);
+      const blob = await tenantsApi.downloadDataset();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = metadata.original_name || 'dataset';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Failed to download dataset:', error);
+      toast.error('Could not download dataset');
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <aside
       ref={panelRef}
@@ -124,7 +148,22 @@ export default function DatasetPreviewPanel() {
                       : 'Upload a dataset to preview'}
                 </p>
               </div>
-              <FileSpreadsheet className="h-4 w-4 text-gray-400" />
+              {metadata && (
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  disabled={isDownloading}
+                  className="flex items-center gap-1 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 transition-all hover:border-gray-300 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-60"
+                  title="Download dataset"
+                >
+                  {isDownloading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  <span>Download</span>
+                </button>
+              )}
             </div>
 
             {datasetUploadLoading && (

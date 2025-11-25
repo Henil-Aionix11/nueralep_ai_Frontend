@@ -75,7 +75,14 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   fetchChats: async (agentName?: string) => {
     try {
-      const chats = await chatApi.getChats(agentName);
+      const { filteredAgentId, agents } = get();
+      const resolvedAgentName =
+        agentName ??
+        (filteredAgentId
+          ? agents.find((agent) => agent.id === filteredAgentId)?.name
+          : undefined);
+
+      const chats = await chatApi.getChats(resolvedAgentName);
       set({ chats });
     } catch (err: any) {
       console.error('Failed to fetch chats:', err);
@@ -153,6 +160,23 @@ export const useChatStore = create<ChatState>((set, get) => ({
   closeNewChatModal: () => set({ isNewChatModalOpen: false }),
 
   createNewChat: async (agent, onSuccess) => {
+    const { chats } = get();
+
+    // Prevent duplicate empty chats per agent by reusing the draft conversation
+    const existingDraft = chats.find((chat) => {
+      const lastMessage = chat.last_message ?? '';
+      return chat.agent_name === agent.name && lastMessage.trim() === '';
+    });
+
+    if (existingDraft) {
+      set({
+        selectedChat: existingDraft,
+        selectedAgent: agent,
+      });
+      onSuccess(existingDraft.id);
+      return;
+    }
+
     set({ loading: true });
     try {
       const chat = await chatApi.createChat(agent.name);

@@ -92,4 +92,15 @@ export const tenantsApi = {
 
     return (response as any)?.result?.data ?? null;
   },
+
+  /**
+   * Download tenant dataset as a Blob
+   */
+  downloadDataset: async (): Promise<Blob> => {
+    const response = await apiClient.get('/tenant/dataset/download', {
+      responseType: 'blob',
+      transformResponse: (r) => r,
+    });
+    return response as unknown as Blob;
+  },
 };

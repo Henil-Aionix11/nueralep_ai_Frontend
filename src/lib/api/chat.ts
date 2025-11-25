@@ -20,7 +20,8 @@ export interface ChatMessage {
 
 export const chatApi = {
   getChats: async (agentName?: string): Promise<Chat[]> => {
-    const raw = await apiClient.get('/tenant/chats?limit=10' + (agentName ? `&agent_name=${encodeURIComponent(agentName)}` : ''));
+    const query = agentName ? `?agent_name=${encodeURIComponent(agentName)}` : '';
+    const raw = await apiClient.get(`/tenant/chats${query}`);
     const response = raw.data ?? raw;
     return response?.result?.data?.chats ?? [];
   },
@@ -30,7 +31,7 @@ export const chatApi = {
     return response?.result?.data ?? null;
   },
   getChatDetail: async (chatId: number) => {
-    const raw = await apiClient.get(`/tenant/chats/${chatId}?limit=10`);
+    const raw = await apiClient.get(`/tenant/chats/${chatId}`);
     const response = raw.data ?? raw;
     return response?.result?.data ?? { chat: null, messages: [] };
   },

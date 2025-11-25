@@ -171,7 +171,6 @@ export default function Sidebar() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500">
             Agents
           </p>
-          <p className="text-xs text-gray-400">Tap an agent to spin up a chat</p>
         </div>
           </div>
       {agents.map((agent) => (
@@ -181,7 +180,6 @@ export default function Sidebar() {
           className="group flex w-full items-center justify-between rounded-2xl border border-transparent bg-white/70 px-4 py-2.5 text-sm font-medium text-gray-700 shadow-[0_1px_3px_rgba(15,23,42,0.08)] transition-all hover:border-indigo-100 hover:bg-indigo-50/60 hover:text-gray-900"
             >
           <span className="truncate">{agent.name}</span>
-          <Plus className="h-4 w-4 text-gray-400 group-hover:text-indigo-600" />
             </button>
           ))}
       {!agents.length && (
@@ -195,14 +193,19 @@ export default function Sidebar() {
   const renderRecentChats = () => (
     <div className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin scrollbar-thumb-gray-200/80 scrollbar-track-transparent">
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500">
             Recent
           </p>
           {filteredAgentName && (
-            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-600">
-              {filteredAgentName}
-            </span>
+            <>
+              <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-600">
+                {filteredAgentName}
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
+                Chat History
+              </span>
+            </>
           )}
         </div>
             {filteredAgentName && (
